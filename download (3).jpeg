@@ -1,0 +1,58 @@
+<?php
+session_start();
+
+if (!isset($_GET['method']) || !isset($_GET['amount'])) {
+    die("Invalid Payment Request");
+}
+
+$method = $_GET['method'];
+$amount = $_GET['amount'];
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title><?= $method ?> Payment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="container mt-5">
+
+<h3><?= $method ?> Payment</h3>
+<hr>
+
+<h4>Total Amount: <b>₹<?= $amount ?></b></h4>
+<br>
+
+<form action="process_payment.php" method="POST">
+
+    <input type="hidden" name="method" value="<?= $method ?>">
+    <input type="hidden" name="amount" value="<?= $amount ?>">
+
+    <?php if($method == "PhonePe" || $method == "Google Pay" || $method == "Paytm") { ?>
+        
+        <label class="form-label">Enter UPI ID / Phone Number</label>
+        <input type="text" name="upi" class="form-control" required>
+        <br>
+
+    <?php } else { ?>
+
+        <label class="form-label">Card Number</label>
+        <input type="text" name="card_number" class="form-control" required>
+        <br>
+
+        <label class="form-label">Expiry Date</label>
+        <input type="month" name="expiry" class="form-control" required>
+        <br>
+
+        <label class="form-label">CVV</label>
+        <input type="password" name="cvv" class="form-control" required maxlength="3">
+        <br>
+
+    <?php } ?>
+
+    <button class="btn btn-primary">Proceed to Pay</button>
+
+</form>
+
+</body>
+</html>

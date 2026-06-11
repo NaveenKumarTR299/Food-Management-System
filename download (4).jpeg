@@ -1,0 +1,56 @@
+<?php
+session_start();
+include '../dbconnection/connection.php';
+
+if (!isset($_SESSION['user_id'])) {
+    die("Please login first.");
+}
+
+$user_id = $_SESSION['user_id'];
+
+// user basic info always from DB
+$user = mysqli_fetch_assoc(mysqli_query($conn,
+        "SELECT name, phone FROM users WHERE id=$user_id"));
+
+// POST Address (user can change)
+$delivery_address = mysqli_real_escape_string($conn, $_POST['address']);
+
+$lat = mysqli_real_escape_string($conn, $_POST['latitude']);
+$lng = mysqli_real_escape_string($conn, $_POST['longitude']);
+$delivery_location = $lat . "," . $lng;
+
+// load cart
+$cart = $_SESSION['cart'];
+
+$grandTotal = 0;
+foreach ($cart as $item) {
+    $grandTotal += $item['price'] * $item['qty'];
+}
+
+// Insert Orders
+$sql = "INSERT INTO orders (
+            user_id, customer_name, phone,
+            delivery_location, delivery_address,
+            total_amount, payment_method
+        ) VALUES (
+            '$user_id', '{$user['name']}', '{$user['phone']}',
+            '$delivery_location', '$delivery_address',
+            '$grandTotal', 'COD'
+        )";
+
+if (mysqli_query($conn, $sql)) {
+
+    $order_id = mysqli_insert_id($conn);
+
+    foreach ($cart as $item) {
+        mysqli_query($conn, "INSERT INTO order_items (order_id, food_id, quantity, price)
+                VALUES ($order_id, {$item['id']}, {$item['qty']}, {$item['price']})");
+    }
+
+    unset($_SESSION['cart']);
+    header("Location: order_success.php?id=" . $order_id);
+    exit();
+} else {
+    die("Order Failed: " . mysqli_error($conn));
+}
+?>

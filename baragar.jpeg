@@ -1,0 +1,127 @@
+<?php
+session_start();
+include '../dbconnection/connection.php';
+
+// USER MUST BE LOGGED IN
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit();
+}
+
+$user_id = $_SESSION['user_id'];
+
+// FETCH ALL ORDERS OF THIS USER
+$q = mysqli_query($conn,
+    "SELECT ti.*, fi.food_name, fi.image, fi.price, t.order_id
+     FROM transaction_items ti
+     INNER JOIN food_items fi ON ti.food_id = fi.id
+     INNER JOIN transaction_info t ON t.id = ti.order_id
+     WHERE t.user_id = '$user_id'
+     ORDER BY ti.id DESC"
+);
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Orders</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f2f2f2;
+    margin: 0;
+    padding: 0;
+}
+
+.header {
+    background: #0984e3;
+    padding: 15px;
+    text-align: center;
+    color: white;
+    font-size: 22px;
+}
+
+.order-box {
+    width: 95%;
+    background: white;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.order-box h2 {
+    margin-bottom: 15px;
+}
+
+.order-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.order-table th {
+    background: #1e272e;
+    color: white;
+    padding: 10px;
+}
+
+.order-table td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.order-table img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="header">🍽 My Orders</div>
+
+<div class="order-box">
+    <h2>All Ordered Items</h2>
+
+    <table class="order-table">
+        <tr>
+            <th>Image</th>
+            <th>Food Name</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Total</th>
+            <th>Status</th>
+        </tr>
+
+        <?php 
+        if (mysqli_num_rows($q) == 0) {
+            echo "<tr><td colspan='6' style='text-align:center;color:red;'>No orders found</td></tr>";
+        }
+
+        while($row = mysqli_fetch_assoc($q)) { ?>
+        <tr>
+            <td>
+                <img src="../admin/uploads/food/<?= $row['image'] ?>" alt="Food">
+            </td>
+
+            <td><?= $row['food_name'] ?></td>
+
+            <td><?= $row['qty'] ?></td>
+
+            <td>₹<?= $row['price'] ?></td>
+
+            <td><b>₹<?= $row['qty'] * $row['price'] ?></b></td>
+
+            <td style="color:green; font-weight:bold;">
+                <?= $row['status'] ?>
+            </td>
+        </tr>
+        <?php } ?>
+    </table>
+</div>
+
+</body>
+</html>

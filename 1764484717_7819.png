@@ -1,0 +1,121 @@
+<?php
+// DO NOT put session_start() here. It already exists in header.php.
+
+$adminName  = $_SESSION['admin_name'] ?? "Admin";
+$adminPhoto = $_SESSION['admin_photo'] ?? "https://i.ibb.co/Fs1rQKs/avatar.png";
+$adminRole  = "Administrator";
+?>
+
+<style>
+/* ================= SIDEBAR ================= */
+.sidebar {
+    width: 240px;
+    background: #1e272e;
+    color: white;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding: 20px;
+    overflow-y: auto;
+    transition: 0.3s ease;
+    box-shadow: 3px 0 10px rgba(0,0,0,0.3);
+}
+
+.sidebar h2 {
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: #f1f1f1;
+}
+
+/* PROFILE BOX */
+.profile-box {
+    background: #2d3436;
+    padding: 18px;
+    text-align: center;
+    border-radius: 14px;
+    box-shadow: 0 0 10px #00000055;
+    margin-bottom: 25px;
+}
+
+.profile-box img {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    border: 3px solid #4CAF50;
+    object-fit: cover;
+}
+
+.profile-box h3 {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.profile-box p {
+    font-size: 13px;
+    color: #b2bec3;
+}
+
+/* MENU LINKS */
+.menu-link {
+    text-decoration: none;
+    display: block;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    color: #dfe6e9;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.menu-link:hover {
+    background: #2d3436;
+    padding-left: 20px;
+}
+
+/* LOGOUT */
+.logout {
+    background: #d63031;
+}
+
+.logout:hover {
+    background: #ff7675;
+}
+
+/* SCROLLBAR */
+.sidebar::-webkit-scrollbar { width: 7px; }
+.sidebar::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 10px;
+}
+.sidebar::-webkit-scrollbar-track { background: #222; }
+
+</style>
+
+<div class="sidebar">
+
+    <h2>🍽️ Admin Panel</h2>
+
+    <!-- PROFILE BOX -->
+    <div class="profile-box">
+        <img src="<?= $adminPhoto ?>"
+             alt="Admin Photo"
+             onerror="this.src='https://i.ibb.co/Fs1rQKs/avatar.png'">
+
+        <h3><?= $adminName ?></h3>
+        <p><?= $adminRole ?></p>
+    </div>
+
+    <!-- MENU LINKS -->
+    <a href="dashboard.php" class="menu-link">🏠 Dashboard</a>
+    <a href="manage_food.php" class="menu-link">🍔 Manage Food</a>
+    <a href="add_food.php" class="menu-link">➕ Add Food</a>
+    <a href="manage_user.php" class="menu-link">👥 Manage Users</a>
+    <a href="manage_order.php" class="menu-link">📦 Manage Orders</a>
+    <a href="admin_profile.php" class="menu-link">👤 Admin Profile</a>
+
+    <a href="logout.php" class="menu-link logout">🚪 Logout</a>
+
+</div>

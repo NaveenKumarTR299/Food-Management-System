@@ -1,0 +1,54 @@
+<?php
+include 'header.php';
+include 'sidebar.php';
+include  '../dbconnection/connection.php';  // your correct path
+
+// Fetch orders + user names
+$query = "
+    SELECT 
+        orders.id,
+        orders.user_id,
+        users.name AS username,
+        orders.total_amount,
+        orders.order_status,
+        orders.payment_status,
+        orders.order_time
+    FROM orders
+    JOIN users ON orders.user_id = users.id
+    ORDER BY orders.id DESC
+";
+
+$orders = mysqli_query($conn, $query);
+?>
+
+<h2>Manage Orders</h2>
+
+<table border="1" width="100%" cellpadding="10" cellspacing="0">
+    <tr>
+        <th>Order ID</th>
+        <th>User</th>
+        <th>Total Amount</th>
+        <th>Order Status</th>
+        <th>Payment Status</th>
+        <th>Order Time</th>
+        <th>View</th>
+    </tr>
+
+<?php while ($row = mysqli_fetch_assoc($orders)) { ?>
+    <tr>
+        <td><?= $row['id'] ?></td>
+        <td><?= $row['username'] ?> (ID: <?= $row['user_id'] ?>)</td>
+        <td>₹ <?= $row['total_amount'] ?></td>
+        <td><?= ucfirst($row['order_status']) ?></td>
+        <td><?= ucfirst($row['payment_status']) ?></td>
+        <td><?= $row['order_time'] ?></td>
+
+        <td>
+            <a href="view_order.php?id=<?= $row['id'] ?>">View</a>
+        </td>
+    </tr>
+<?php } ?>
+
+</table>
+
+<?php include 'footer.php'; ?>

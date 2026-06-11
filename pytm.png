@@ -1,0 +1,163 @@
+<?php
+session_start();
+include '../dbconnection/connection.php';
+
+// FETCH FOOD ITEMS
+$query = "SELECT * FROM food_items ORDER BY id DESC";
+$foods = mysqli_query($conn, $query);
+
+// SQL ERROR HANDLE
+if (!$foods) {
+    die("<h2 style='color:red;'>SQL ERROR: " . mysqli_error($conn) . "</h2>");
+}
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Food Menu</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f2f2f2;
+    margin: 0;
+    padding: 0;
+}
+
+/* Header Bar */
+.header {
+    background: #0984e3;
+    color: white;
+    font-size: 24px;
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+    position: relative;
+}
+
+/* Logout Button */
+.logout-btn {
+    position: absolute;
+    right: 20px;
+    top: 12px;
+    background: #d63031;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+}
+.logout-btn:hover {
+    background: #c0392b;
+}
+
+/* 4 Equal Columns Grid */
+.menu-container {
+    width: 95%;
+    margin: 20px auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+/* Food Card */
+.food-box {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: 0.3s;
+    height: 380px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.food-box:hover {
+    transform: scale(1.05);
+}
+
+.food-box img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.food-title {
+    font-size: 18px;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.food-price {
+    font-size: 20px;
+    color: #27ae60;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.food-desc {
+    font-size: 14px;
+    color: #555;
+    height: 40px;
+    overflow: hidden;
+}
+
+.add-cart-btn {
+    padding: 10px 15px;
+    background: #0984e3;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.add-cart-btn:hover {
+    background: #0652DD;
+}
+</style>
+
+</head>
+<body>
+
+<!-- HEADER WITH LOGOUT BUTTON -->
+<div class="header">
+    🍽 Food Menu
+
+    <a href="logout.php" class="logout-btn">Logout</a>
+</div>
+
+<div class="menu-container">
+
+<?php while ($f = mysqli_fetch_assoc($foods)) { ?>
+    <div class="food-box">
+
+        <!-- IMAGE -->
+        <img src="../admin/uploads/food/<?= $f['image'] ?>" alt="Food">
+
+        <!-- NAME -->
+        <div class="food-title"><?= $f['name'] ?></div>
+
+        <!-- PRICE -->
+        <div class="food-price">₹<?= $f['price'] ?></div>
+
+        <!-- DESCRIPTION -->
+        <div class="food-desc"><?= $f['description'] ?></div>
+
+        <!-- ADD TO CART -->
+        <form action="add_to_cart.php" method="POST">
+            <input type="hidden" name="id" value="<?= $f['id'] ?>">
+            <input type="hidden" name="name" value="<?= $f['name'] ?>">
+            <input type="hidden" name="price" value="<?= $f['price'] ?>">
+            <input type="hidden" name="image" value="<?= $f['image'] ?>">
+            <input type="hidden" name="qty" value="1">
+            <button class="add-cart-btn">Add to Cart</button>
+        </form>
+
+    </div>
+<?php } ?>
+
+</div>
+
+</body>
+</html>
